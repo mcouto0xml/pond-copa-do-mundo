@@ -1,39 +1,41 @@
 package main
 
 import (
-	"context"
 	"log"
-	"stickers_service/internal/core"
-	"stickers_service/internal/data/repository"
-	"stickers_service/internal/pipeline/create_sticker"
-	"stickers_service/internal/pipeline/delete_sticker"
-	"stickers_service/internal/pipeline/get_all_stickers"
-	"stickers_service/internal/pipeline/get_sticker_by_id"
-	"stickers_service/internal/pipeline/update_sticker"
-	"stickers_service/internal/api/routes"
 	"net/http"
+
+	"stickers-service/internal/api/routes"
+	"stickers-service/internal/core"
+	"stickers-service/internal/data/models"
+	"stickers-service/internal/data/repository"
+	"stickers-service/internal/pipeline/create_sticker"
+	"stickers-service/internal/pipeline/delete_sticker"
+	"stickers-service/internal/pipeline/get_all_stickers"
+	"stickers-service/internal/pipeline/get_sticker_by_id"
+	"stickers-service/internal/pipeline/update_sticker"
+
 	"github.com/gorilla/mux"
 )
 
 func main() {
 	cfg := core.LoadConfig()
+	db := core.NewDBConnection(cfg)
 
-	ctx := context.Background()
+	db.AutoMigrate(&models.Sticker{})
 
-	firebaseUtil, err := core.NewFirebase(ctx, cfg)
-	if err != nil {
-		log.Fatalf("firebase util init failed: %v", err)
-	}
+	repo := repository.NewStickerRepository(db)
 
-	defer firebaseUtil.FirestoreClient.Close()
-	log.Println("firebase auth + firestore ready")
+	createPipeline := create_sticker.NewCreateStickerPipeline(&repo)
+	getAllPipeline := get_all_stickers.NewGetAllStickersPipeline(&repo)
+	getByIdPipeline := get_sticker_by_id.NewGetStickerByIdPipeline(&repo)
+	updatePipeline := update_sticker.NewUpdateStickerPipeline(&repo)
+	deletePipeline := delete_sticker.NewDeleteStickerPipeline(&repo)
 
-	repo := repository.NewPeopleRepository(firebaseUtil.FirestoreClient)
-	createPeoplePipeline := create_people.NewCreatePeoplePipeline(repo)
-	createPeopleHandler := routes.NewCreatePeopleHTTP(&createPeoplePipeline)
-
-	getPeoplePipeline := getpeople.NewGetPeoplePipeline(repo)
-	getPeopleHandler := routes.NewGetPeopleHTTP(&getPeoplePipeline)
+	createRoute := routes.NewCreateStickerRoute(&createPipeline)
+	getAllRoute := routes.NewGetAllStickersRoute(&getAllPipeline)
+	getByIdRoute := routes.NewGetStickerByIdRoute(getByIdPipeline)
+	updateRoute := routes.NewUpdateStickerRoute(updatePipeline)
+	deleteRoute := routes.NewDeleteStickerRoute(deletePipeline)
 
 	r := mux.NewRouter()
 	r.Use(func(next http.Handler) http.Handler {
@@ -43,7 +45,11 @@ func main() {
 		})
 	})
 
-	r.Handle("/people", http.HandlerFunc(createPeopleHandler.CreatePerson)).Methods(http.MethodPost)
+	r.HandleFunc("/stickers", createRoute.CreateSticker).Methods(http.MethodPost)
+	r.HandleFunc("/stickers", getAllRoute.GetAllStickers).Methods(http.MethodGet)
+	r.HandleFunc("/stickers/{id}", getByIdRoute.GetStickerById).Methods(http.MethodGet)
+	r.HandleFunc("/stickers/{id}", updateRoute.UpdateSticker).Methods(http.MethodPut)
+	r.HandleFunc("/stickers/{id}", deleteRoute.DeleteSticker).Methods(http.MethodDelete)
 
 	addr := ":" + cfg.Port
 	log.Printf("server listening on %s", addr)
