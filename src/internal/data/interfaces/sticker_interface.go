@@ -10,7 +10,7 @@ import (
 type StickerInterface interface{
 	CreateSticker(entity *models.Sticker) (*models.Sticker, shared.ErrorResponse)
 	GetStickerById(id uint) (*models.Sticker, shared.ErrorResponse)
-	GetAllStickers() ([]models.Sticker, error)
-	UpdateSticker(entity schemas.UpdatetickerRequest) (models.Sticker, error)
-	DeleteSticker() (uint, error)
+	GetAllStickers() ([]models.Sticker, shared.ErrorResponse)
+	UpdateSticker(entity schemas.UpdatetickerRequest) (models.Sticker, shared.ErrorResponse)
+	DeleteSticker() (uint, shared.ErrorResponse)
 }

@@ -11,6 +11,12 @@ type CreateStickerPipeline struct{
 	repository interfaces.StickerInterface
 }
 
+func NewCreateStickerPipeline(repo interfaces.StickerInterface) CreateStickerPipeline {
+	return CreateStickerPipeline{
+		repository: repo,
+	}
+}
+
 func (p CreateStickerPipeline) Run(req schemas.CreateStickerRequest) (schemas.CreateStickerResponse, shared.ErrorResponse) {
 	entity := models.Sticker{
 		Number: req.Number,

@@ -25,6 +25,16 @@ func (r *StickerRepository) CreateSticker(entity *models.Sticker) (*models.Stick
 	return entity, shared.ErrorResponse{}
 }
 
+func (r *StickerRepository) GetAllStickers() ([]models.Sticker, shared.ErrorResponse) {
+	var stickers []models.Sticker
+	result := r.db.Preload("Items").Find(&stickers)
+	if result.Error != nil {
+		return []models.Sticker{}, shared.NewErrorResponse(http.StatusInternalServerError, result.Error.Error())
+	}
+
+	return stickers, shared.ErrorResponse{}
+}
+
 func (r *StickerRepository) GetStickerById(id uint) (*models.Sticker, shared.ErrorResponse) {
 	var sticker models.Sticker
 	result := r.db.Preload("Items").First(&sticker, id)
