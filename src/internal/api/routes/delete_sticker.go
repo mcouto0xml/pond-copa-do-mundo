@@ -1,7 +1,6 @@
 package routes
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"stickers-service/internal/pipeline/delete_sticker"
@@ -19,11 +18,11 @@ func NewDeleteStickerRoute(deleteStickerPipeline delete_sticker.DeleteStickerPip
 func (h *DeleteStickerRoute) DeleteSticker(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 
-	result, err := h.DeleteStickerPipeline.Run(id)
+	_, err := h.DeleteStickerPipeline.Run(id)
 	if err.Message != "" {
 		shared.WriteErrorHTTP(w, err.ErrorCode, err.Message)
 		return
 	}
 
-	json.NewEncoder(w).Encode(result)
+	w.WriteHeader(http.StatusNoContent)
 }
