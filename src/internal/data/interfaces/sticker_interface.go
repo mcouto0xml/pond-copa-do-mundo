@@ -3,13 +3,14 @@ package interfaces
 import (
 	"stickers-service/internal/data/models"
 	"stickers-service/internal/api/schemas"
+	"stickers-service/internal/shared"
 )
 
 
 type StickerInterface interface{
-	CreateSticker(schemas.CreateStickerRequest) (models.Sticker, error)
-	GetStickerById(id uint) (models.Sticker, error)
+	CreateSticker(entity *models.Sticker) (*models.Sticker, shared.ErrorResponse)
+	GetStickerById(id uint) (*models.Sticker, shared.ErrorResponse)
 	GetAllStickers() ([]models.Sticker, error)
-	UpdateSticker() (models.Sticker, error)
+	UpdateSticker(entity schemas.UpdatetickerRequest) (models.Sticker, error)
 	DeleteSticker() (uint, error)
 }

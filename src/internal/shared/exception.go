@@ -1,20 +1,17 @@
 package shared
 
-import (
-	"encoding/json"
-	"net/http"
-)
-
-type ErrorResponse struct{
-	ErrorCode 	int 		`json:"error_code"`
-	Message 	string		`json:"message"`
+type ErrorResponse struct {
+	ErrorCode int    `json:"error_code"`
+	Message   string `json:"message"`
 }
 
-func WriteErrorHTTP(w http.ResponseWriter, statusCode int, msg string) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(statusCode)
-	json.NewEncoder(w).Encode(ErrorResponse{
+func NewErrorResponse(statusCode int, message string) ErrorResponse {
+	return ErrorResponse{
 		ErrorCode: statusCode,
-		Message: msg,
-	})
+		Message:   message,
+	}
+}
+
+func (e ErrorResponse) Error() string {
+	return e.Message
 }

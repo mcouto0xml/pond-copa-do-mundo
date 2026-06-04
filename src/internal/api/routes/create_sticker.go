@@ -1,12 +1,11 @@
 package routes
 
 import (
-	"stickers-service/internal/shared"
 	"encoding/json"
 	"net/http"
-	"stickers_service/internal/api/schemas"
-	"stickers_service/internal/pipeline/create_sticker"
-	"stickers_service/internal/shared"
+	"stickers-service/internal/api/schemas"
+	"stickers-service/internal/pipeline/create_sticker"
+	"stickers-service/internal/shared"
 )
 
 type CreateStickerRoute struct {
@@ -22,13 +21,17 @@ func NewCreateStickerRoute(createStickerPipeline *create_sticker.CreateStickerPi
 func (h *CreateStickerRoute) CreateSticker(w http.ResponseWriter, r *http.Request) {
 	var request schemas.CreateStickerRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		shared.WriteError(w, http.StatusBadRequest, "Invalid request body")
+		shared.WriteErrorHTTP(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
 
-	result, err := h.CreateStickerPipeline.Execute(r.Context(), request)
-	if err != nil { 
-		shared.WriteErrorHTTP(w, err.)
+	result, err := h.CreateStickerPipeline.Run(request)
+	if err.Message != "" { 
+		shared.WriteErrorHTTP(w, err.ErrorCode, err.Message)
+		return
 	}
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(result)
 
 }
