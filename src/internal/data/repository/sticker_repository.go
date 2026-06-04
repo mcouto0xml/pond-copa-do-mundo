@@ -1,9 +1,11 @@
 package repository
 
 import (
-	"net/http"
 	"errors"
+	"net/http"
+
 	"gorm.io/gorm"
+	"stickers-service/internal/api/schemas"
 	"stickers-service/internal/data/models"
 	"stickers-service/internal/shared"
 )
@@ -27,7 +29,7 @@ func (r *StickerRepository) CreateSticker(entity *models.Sticker) (*models.Stick
 
 func (r *StickerRepository) GetAllStickers() ([]models.Sticker, shared.ErrorResponse) {
 	var stickers []models.Sticker
-	result := r.db.Preload("Items").Find(&stickers)
+	result := r.db.Find(&stickers)
 	if result.Error != nil {
 		return []models.Sticker{}, shared.NewErrorResponse(http.StatusInternalServerError, result.Error.Error())
 	}
@@ -37,7 +39,7 @@ func (r *StickerRepository) GetAllStickers() ([]models.Sticker, shared.ErrorResp
 
 func (r *StickerRepository) GetStickerById(id uint) (*models.Sticker, shared.ErrorResponse) {
 	var sticker models.Sticker
-	result := r.db.Preload("Items").First(&sticker, id)
+	result := r.db.First(&sticker, id)
 
 	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 		return &models.Sticker{}, shared.NewErrorResponse(http.StatusNotFound, result.Error.Error())
@@ -48,4 +50,42 @@ func (r *StickerRepository) GetStickerById(id uint) (*models.Sticker, shared.Err
 	}
 
 	return &sticker, shared.ErrorResponse{}
+}
+
+func (r *StickerRepository) UpdateSticker(entity schemas.UpdatetickerRequest) (models.Sticker, shared.ErrorResponse) {
+	var sticker models.Sticker
+	result := r.db.First(&sticker, entity.ID)
+
+	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+		return models.Sticker{}, shared.NewErrorResponse(http.StatusNotFound, result.Error.Error())
+	}
+
+	if result.Error != nil {
+		return models.Sticker{}, shared.NewErrorResponse(http.StatusInternalServerError, result.Error.Error())
+	}
+
+	sticker.Number = entity.Number
+	sticker.Type = entity.Type
+	sticker.Position = entity.Position
+
+	result = r.db.Save(&sticker)
+	if result.Error != nil {
+		return models.Sticker{}, shared.NewErrorResponse(http.StatusInternalServerError, result.Error.Error())
+	}
+
+	return sticker, shared.ErrorResponse{}
+}
+
+func (r *StickerRepository) DeleteSticker(id uint) (uint, shared.ErrorResponse) {
+	result := r.db.Delete(&models.Sticker{}, id)
+
+	if result.RowsAffected == 0 {
+		return 0, shared.NewErrorResponse(http.StatusNotFound, "sticker not found")
+	}
+
+	if result.Error != nil {
+		return 0, shared.NewErrorResponse(http.StatusInternalServerError, result.Error.Error())
+	}
+
+	return id, shared.ErrorResponse{}
 }

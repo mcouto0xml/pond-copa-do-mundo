@@ -12,5 +12,5 @@ type StickerInterface interface{
 	GetStickerById(id uint) (*models.Sticker, shared.ErrorResponse)
 	GetAllStickers() ([]models.Sticker, shared.ErrorResponse)
 	UpdateSticker(entity schemas.UpdatetickerRequest) (models.Sticker, shared.ErrorResponse)
-	DeleteSticker() (uint, shared.ErrorResponse)
+	DeleteSticker(id uint) (uint, shared.ErrorResponse)
 }

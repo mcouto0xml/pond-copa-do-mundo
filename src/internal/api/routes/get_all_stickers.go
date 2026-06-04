@@ -25,6 +25,5 @@ func (h *GetAllStickersRoute) GetAllStickers(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(result)
 }
