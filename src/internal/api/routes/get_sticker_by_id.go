@@ -3,9 +3,10 @@ package routes
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/gorilla/mux"
 	"stickers-service/internal/pipeline/get_sticker_by_id"
 	"stickers-service/internal/shared"
-
 )
 
 type GetStickerByIdRoute struct {
@@ -19,7 +20,7 @@ func NewGetStickerByIdRoute(getStickerByIdPipeline get_sticker_by_id.GetStickerB
 }
 
 func (h *GetStickerByIdRoute) GetStickerById(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
+	id := mux.Vars(r)["id"]
 
 	result, err := h.GetStickerByIdPipeline.Run(id)
 	if err.Message != "" {

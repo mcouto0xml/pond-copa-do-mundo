@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 
+	"github.com/gorilla/mux"
 	"stickers-service/internal/pipeline/delete_sticker"
 	"stickers-service/internal/shared"
 )
@@ -16,7 +17,7 @@ func NewDeleteStickerRoute(deleteStickerPipeline delete_sticker.DeleteStickerPip
 }
 
 func (h *DeleteStickerRoute) DeleteSticker(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
+	id := mux.Vars(r)["id"]
 
 	_, err := h.DeleteStickerPipeline.Run(id)
 	if err.Message != "" {

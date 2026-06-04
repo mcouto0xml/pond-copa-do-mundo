@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/gorilla/mux"
 	"stickers-service/internal/api/schemas"
 	"stickers-service/internal/pipeline/update_sticker"
 	"stickers-service/internal/shared"
@@ -18,7 +19,7 @@ func NewUpdateStickerRoute(updateStickerPipeline update_sticker.UpdateStickerPip
 }
 
 func (h *UpdateStickerRoute) UpdateSticker(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
+	id := mux.Vars(r)["id"]
 
 	var request schemas.UpdatetickerRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
