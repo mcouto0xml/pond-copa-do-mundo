@@ -22,7 +22,7 @@ func NewCreateStickerRoute(createStickerPipeline *create_sticker.CreateStickerPi
 func (h *CreateStickerRoute) CreateSticker(w http.ResponseWriter, r *http.Request) {
 	var request schemas.CreateStickerRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		shared.WriteErrorHTTP(w, http.StatusBadRequest, "Invalid request body")
+		shared.WriteErrorHTTP(w, http.StatusBadRequest, fmt.Sprintf("Invalid request body: %v", err))
 		return
 	}
 

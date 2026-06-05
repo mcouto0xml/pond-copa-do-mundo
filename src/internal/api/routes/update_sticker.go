@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"fmt"
+
 	"github.com/gorilla/mux"
 	"stickers-service/internal/api/schemas"
 	"stickers-service/internal/pipeline/update_sticker"
@@ -23,7 +25,7 @@ func (h *UpdateStickerRoute) UpdateSticker(w http.ResponseWriter, r *http.Reques
 
 	var request schemas.UpdatetickerRequest
 	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		shared.WriteErrorHTTP(w, http.StatusBadRequest, "Invalid request body")
+		shared.WriteErrorHTTP(w, http.StatusBadRequest, fmt.Sprintf("Invalid request body: %v", err))
 		return
 	}
 
