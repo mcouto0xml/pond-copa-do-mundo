@@ -27,6 +27,10 @@ O banco de dados descrito na atividade é o MySQL, decidi usar o PostgreSQL por 
 - Aplicar injeção de dependência manual via construtores: Feito no package `main`, que se comporta como o entrypoint da API. Injeta a implementação da interface de Sticker na camada `data`.
 - Nomear erros de domínio e mapeá-los para status HTTP no handler: Erros mapeados com a interface personalizada, e a adições de função em `shared` para erros HTTP. Todos os erros conforme a documentação, para cada uma das rotas, está mapeado.
 - Conectar um backend local a um banco de dados local (SQLite): Banco de dados conectado em rede interna do Docker; Imagem PostgreSQL rodando em docker-compose.
+-  Todos os campos são obrigatórios — retornar erro com mensagem clara: Todas as rotas que recebem corpo da requisição, possuem DTOs personalizados, juntos de verificações e retornos explícitos.
+- Date é preenchida automaticamente com time.Now() (ou equivalente) na criação — o cliente não pode definir ou alterar este campo: Data é definida pelo o ORM do Golang, `gorm`.
+- Ao buscar ou deletar um ID inexistente, retornar 404 com corpo {"error": "figurinha não encontrado"}: Erro retornado corretamente nas rotas DELETE, GET /stickers/{id} e PUT /stickers/{id}.
+
 
 # Como rodar?
 Agradeça ao Docker!:
