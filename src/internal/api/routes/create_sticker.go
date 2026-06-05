@@ -6,6 +6,7 @@ import (
 	"stickers-service/internal/api/schemas"
 	"stickers-service/internal/pipeline/create_sticker"
 	"stickers-service/internal/shared"
+	"fmt"
 )
 
 type CreateStickerRoute struct {
